@@ -6,10 +6,47 @@
     <meta name="robots" content="noindex, nofollow" />
     <title>Threads of Fate</title>
     <link rel="icon" href="data:," />
-    <style>html,body,#game{touch-action:none;background:#050507;height:100%;margin:0}</style>
-    <script type="module" crossorigin src="./assets/index-cnbmG6qJ.js"></script>
+    <style>html,body,#game{touch-action:none;background:#050507;height:100%;margin:0}body{color:#e8e0cf;-webkit-text-size-adjust:100%;font-family:Georgia,serif;overflow:hidden}#boot{z-index:5;text-align:center;background:#050507;position:fixed;top:0;bottom:0;left:0;right:0}#boot div{padding:0 24px;position:relative;top:34%}#boot h1{color:#d9b45a;margin:0 0 14px;font-size:30px;font-weight:400}#boot p{max-width:460px;margin:0 auto;font-size:18px;line-height:1.45}#boot i{background:#2a2a31;width:220px;height:4px;margin:0 auto 16px;display:block}#boot b{background:#d9b45a;width:4%;height:4px;display:block}#turn,.touch-menu{display:none}@media (pointer:coarse){.touch-menu{display:block}#menuButton{z-index:3;color:#d9b45a;background:#14131ae0;border:1px solid #8a7a4a;border-radius:8px;width:48px;height:48px;padding:0;font:24px/46px Georgia,serif;position:fixed;top:8px;right:8px}#menuPanel{z-index:4;touch-action:pan-y;text-align:center;background:#050507d1;position:fixed;top:0;bottom:0;left:0;right:0;overflow:auto}#menuPanel[hidden]{display:none}#menuPanel button{color:#e8e0cf;background:#14131a;border:1px solid #8a7a4a;border-radius:8px;width:300px;max-width:86%;min-height:46px;margin:8px auto;font:18px Georgia,serif;display:block}#menuPanel p{color:#a9a495;margin:12px 20px;font-size:16px}}@media (pointer:coarse) and (orientation:portrait){#turn{z-index:2;text-align:center;color:#d9b45a;pointer-events:none;padding:0 24px;font-size:18px;line-height:1.4;display:block;position:fixed;bottom:9%;left:0;right:0}}</style>
+    <!-- The loading screen, and what a phone shows if the game cannot start. Plain old
+         JavaScript on purpose, so a browser too old for the game can still read it.
+         src/boot.js uses window.__boot for the pictures of each chapter and fight. -->
+    <script>
+      (function () {
+        var begun = false;
+        var failed = false;
+        var timers = [];
+        function el(id) { return document.getElementById(id); }
+        function say(text) { if (el('bootText')) el('bootText').textContent = text; }
+        function fail(text) {
+          if (begun || failed) return;
+          failed = true;
+          function put() { say(text); if (el('bootBar')) el('bootBar').style.display = 'none'; }
+          if (el('bootText')) put(); else document.addEventListener('DOMContentLoaded', put);
+        }
+        var OLD = 'This browser is too old for the game. Please update your phone or its browser, or open the link on another device.';
+        window.__boot = {
+          show: function () { say('Loading\u2026'); el('bootBar').firstChild.style.width = '4%'; el('boot').style.display = 'block'; },
+          progress: function (part) { el('bootBar').firstChild.style.width = Math.max(4, Math.round(part * 100)) + '%'; },
+          hide: function () { begun = true; timers.forEach(clearTimeout); el('boot').style.display = 'none'; },
+          old: function () { fail(OLD); }
+        };
+        window.addEventListener('error', function (event) {
+          var target = event.target;
+          if (target && target.tagName === 'SCRIPT') fail('The game could not be downloaded. Check your connection, then load the page again.');
+          else if (/SyntaxError|is not a function|is not defined/.test(event.message || '')) fail(OLD);
+          else if (event.message) fail('The game could not start. If you opened it inside a chat app, open the link in Safari or Chrome instead.');
+        }, true);
+        timers.push(setTimeout(function () { if (!failed) say('Still loading. A weak signal can take a minute.'); }, 10000));
+        timers.push(setTimeout(function () { if (!failed) say('This is taking long. Load the page again, or open the link in Safari or Chrome if you are inside a chat app.'); }, 60000));
+      })();
+    </script>
+    <script nomodule>window.__boot.old();</script>
+    <script type="module" crossorigin src="./assets/index-C7F8yVxS.js"></script>
   </head>
   <body>
     <div id="game"></div>
+    <div id="turn">Turn your phone sideways for a bigger picture.</div>
+    <div id="boot"><div><h1>Threads of Fate</h1><i id="bootBar"><b></b></i><p id="bootText">Loading&hellip;</p></div></div>
+    <noscript>This game needs JavaScript.</noscript>
   </body>
 </html>
